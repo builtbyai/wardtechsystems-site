@@ -1,0 +1,299 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: #070c14;
+  color: #c4cdd6;
+  font-family: "Barlow", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  min-height: 100dvh;
+}
+::selection { background: rgba(61, 165, 255, 0.30); color: #fff; }
+
+@keyframes wtsFloat   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes wtsSpin    { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes wtsPulse   { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.85; } }
+@keyframes wtsScan    { 0% { background-position: 0 0; } 100% { background-position: 0 -340px; } }
+@keyframes wtsGlow    { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(.2,.7,.2,1), transform 0.7s cubic-bezier(.2,.7,.2,1);
+}
+[data-reveal][data-shown="1"] { opacity: 1; transform: none; }
+
+[data-reveal]:hover .wts-brandimg { transform: scale(1.13); }
+
+.wts-navlink {
+  display: none;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  color: #9aa6b2;
+  text-decoration: none;
+  border-radius: 7px;
+  transition: color 0.2s, background 0.2s;
+}
+.wts-navlink:hover {
+  color: #eef3f7;
+  background: rgba(255, 255, 255, 0.05);
+}
+@media (min-width: 860px) {
+  .wts-navlink { display: inline-block; }
+}
+
+.wts-input {
+  width: 100%;
+  padding: 12px 14px;
+  font-family: "Barlow", sans-serif;
+  font-size: 15px;
+  color: #e4ebf1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(120, 150, 180, 0.2);
+  border-radius: 9px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.wts-input:focus {
+  border-color: rgba(61, 165, 255, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+}
+.wts-input::placeholder { color: #6b7a89; }
+textarea.wts-input { resize: vertical; min-height: 80px; }
+
+.wts-btn-primary {
+  background: linear-gradient(180deg, #3da5ff 0%, #2e6da3 100%);
+  color: #fff;
+  padding: 13px 28px;
+  font-family: "Saira Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border: 1px solid #2e6da3;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: filter 0.18s, transform 0.18s, box-shadow 0.18s;
+  box-shadow: 0 0 26px rgba(61, 165, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.wts-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+.wts-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #cdd8e2;
+  background: rgba(8, 16, 26, 0.55);
+  border: 1px solid rgba(180, 200, 220, 0.28);
+  border-radius: 100px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.wts-btn-ghost:hover {
+  background: rgba(20, 32, 48, 0.7);
+  border-color: rgba(180, 200, 220, 0.5);
+  color: #fff;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(120, 150, 180, 0.18); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(120, 150, 180, 0.3); }
+
+/* ============================================================
+   HERO BANNER — reference image backdrop + live click hotspots.
+   ============================================================ */
+
+.wts-banner {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1400px;
+  padding: 0;
+  isolation: isolate;
+}
+
+.wts-banner-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: saturate(1.05) contrast(1.02);
+}
+
+/* Smooth bottom blend → page background, so the banner doesn't end with a hard edge */
+.wts-banner-bottom-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 28%;
+  pointer-events: none;
+  z-index: 4;
+  background: linear-gradient(180deg, transparent 0%, rgba(7, 12, 20, 0.55) 55%, #070c14 100%);
+}
+
+.wts-banner-hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.wts-banner-hot {
+  position: absolute;
+  display: block;
+  pointer-events: auto;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 18px;
+  overflow: visible;
+  transition: transform 0.45s cubic-bezier(.2, .7, .2, 1);
+  isolation: isolate;
+}
+.wts-banner-hot.is-link { cursor: pointer; }
+.wts-banner-hot.is-link:hover { transform: translateY(-5px); }
+
+/* Always-on subtle outline + brighter on hover — makes the clickable areas legible at rest */
+.wts-banner-hot.is-link::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1px solid rgba(180, 220, 255, 0.22);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25) inset;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.wts-banner-hot.is-link:hover::before {
+  border-color: rgba(180, 220, 255, 0.7);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.25) inset,
+    0 0 24px rgba(80, 150, 220, 0.4);
+}
+
+/* Stronger hover-only inner glow */
+.wts-banner-hot-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(180, 220, 255, 0.5),
+    inset 0 0 40px rgba(120, 180, 240, 0.32);
+}
+.wts-banner-hot.is-link:hover .wts-banner-hot-glow { opacity: 1; }
+
+/* Always-visible corner arrow indicator — signals "clickable" without being pushy */
+.wts-banner-hot-corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #e8eef3;
+  background: rgba(8, 16, 26, 0.55);
+  border: 1px solid rgba(180, 220, 255, 0.45);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  transition: transform 0.3s, background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  z-index: 2;
+}
+.wts-banner-hot.is-link:hover .wts-banner-hot-corner {
+  transform: rotate(-12deg) scale(1.08);
+  background: linear-gradient(180deg, #3da5ff 0%, #2e6da3 100%);
+  border-color: rgba(180, 220, 255, 0.95);
+  box-shadow: 0 6px 22px rgba(61, 165, 255, 0.55);
+}
+
+/* Subtle ambient pulse around clickable hotspot — draws the eye */
+.wts-banner-hot-pulse {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  box-shadow: 0 0 0 0 rgba(120, 180, 240, 0);
+  animation: wtsHotPulse 4s ease-in-out infinite;
+}
+.wts-banner-hot-bbw .wts-banner-hot-pulse { animation-delay: 1.3s; }
+@keyframes wtsHotPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(120, 180, 240, 0); }
+  50%      { box-shadow: 0 0 28px 0 rgba(120, 180, 240, 0.20); }
+}
+
+/* CTA pill — always visible at low opacity, snaps to full on hover */
+.wts-banner-hot-cta {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #f0f4f7;
+  background: rgba(8, 16, 26, 0.7);
+  border: 1px solid rgba(180, 220, 255, 0.42);
+  border-radius: 100px;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  opacity: 0.75;
+  transition: opacity 0.3s, background 0.3s, border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  pointer-events: none;
+  z-index: 2;
+}
+.wts-banner-hot.is-link:hover .wts-banner-hot-cta {
+  opacity: 1;
+  background: linear-gradient(180deg, #3da5ff 0%, #2e6da3 100%);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateX(-50%) translateY(-2px);
+  box-shadow: 0 10px 28px rgba(61, 165, 255, 0.45);
+}
+.wts-banner-hot-cta.is-static {
+  opacity: 0.55;
+  background: rgba(8, 16, 26, 0.55);
+  border-color: rgba(180, 220, 255, 0.20);
+  letter-spacing: 1.6px;
+}
+
+.wts-banner-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  .wts-banner { padding: 0; }
+  .wts-banner-hot-cta { font-size: 9px; padding: 6px 12px; bottom: 8px; }
+  .wts-banner-hot-corner { width: 22px; height: 22px; top: 6px; right: 6px; }
+}
+
